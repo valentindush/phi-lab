@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Light is an engineering computation pad, dark is a chalkboard.
+ * Colour is reserved for vectors: everything else is ink (or chalk) on the sheet.
+ * The ink and grid values must stay hex, because the 3D plot hands them to WebGL.
+ */
+:root {
+  --radius: 0.375rem;
+
+  --background: #fbfcf7;
+  --foreground: #16241c;
+  --muted-foreground: #54645a;
+  --border: #d6dfcb;
+  --input: #b4c3aa;
+  --field: #fefffb;
+  --accent: #e5edd8;
+  --ring: #3d6b4c;
+  --destructive: #b3261e;
+
+  --sheet: #f0f5e4;
+  --grid-minor: #e1ead1;
+  --grid-major: #c3d4b0;
+  --grid-axis: #6a8061;
+
+  --ink-a: #1d5bb8;
+  --ink-b: #bf3b10;
+  --ink-c: #856000;
+  --ink-d: #7a3bab;
+  --ink-e: #006e6e;
+  --ink-r: #16241c;
+}
+
+.dark {
+  --background: #16201c;
+  --foreground: #ecf1e8;
+  --muted-foreground: #a2b2a7;
+  --border: #2e3e37;
+  --input: #465a50;
+  --field: #111a16;
+  --accent: #26352e;
+  --ring: #9cc4a9;
+  --destructive: #ff9a8f;
+
+  --sheet: #1c2924;
+  --grid-minor: #24332d;
+  --grid-major: #33463e;
+  --grid-axis: #8da396;
+
+  --ink-a: #8fbcff;
+  --ink-b: #ff9d7a;
+  --ink-c: #f0cd62;
+  --ink-d: #d2a8f5;
+  --ink-e: #6fd6d2;
+  --ink-r: #f6f9f1;
+}
+
+@theme inline {
+  --font-sans: var(--font-atkinson), ui-sans-serif, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--accent);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-field: var(--field);
+  --color-sheet: var(--sheet);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+/* Outside any layer on purpose: KaTeX's own stylesheet is unlayered and would win otherwise. */
+.katex {
+  font-size: 1.08em;
+}
+
+.formula .katex-display {
+  margin: 0;
+}
+
+.formula .katex-display,
+.formula .katex-display > .katex {
+  text-align: left;
+}
+
+@layer components {
+  /* Squared paper for pages. 20px matches the squares in OperationFigure at full size. */
+  .pad {
+    background:
+      linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 100px 100px,
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 100px 100px,
+      linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 20px 20px,
+      var(--sheet);
+  }
+
+  /* Words on a plot get a halo of the sheet colour so lines never run through them. */
+  .plot-label {
+    text-shadow:
+      0 0 3px var(--sheet),
+      0 0 3px var(--sheet),
+      0 0 4px var(--sheet),
+      0 0 6px var(--sheet);
+  }
+
+  .plot-tick {
+    fill: var(--muted-foreground);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plot-tick text {
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 4px;
+  }
+
+  .plot-axis-name {
+    fill: var(--foreground);
+    color: var(--foreground);
+    font-family: KaTeX_Math, serif;
+    font-size: 1.125rem;
+    font-style: italic;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
