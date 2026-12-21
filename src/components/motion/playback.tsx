@@ -1,7 +1,7 @@
 "use client";
 
 import { PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-motion";
 import { formatNumber } from "@/lib/format";
@@ -79,10 +79,27 @@ export function PlayBar({
   playback,
   duration,
   enabled,
+  label = "Time",
+  valueText = (time) => `${formatNumber(time, 2)} seconds`,
+  readout = (time) => (
+    <>
+      <i className="font-[KaTeX_Math]">t</i> = {formatNumber(time, 2)} s
+    </>
+  ),
+  idle = "Press Compute to run the motion.",
+  showRate = true,
 }: {
   playback: Playback;
   duration: number;
   enabled: boolean;
+  /** What the slider moves through, for screen readers. */
+  label?: string;
+  valueText?: (time: number) => string;
+  /** The value shown beside the slider. */
+  readout?: (time: number) => ReactNode;
+  /** Shown instead of the slider when there is nothing to play. */
+  idle?: string;
+  showRate?: boolean;
 }) {
   const { time, playing, rate, toggle, seek } = playback;
   const ended = time >= duration;
@@ -103,8 +120,8 @@ export function PlayBar({
         <>
           <input
             type="range"
-            aria-label="Time"
-            aria-valuetext={`${formatNumber(time, 2)} seconds`}
+            aria-label={label}
+            aria-valuetext={valueText(time)}
             min={0}
             max={duration}
             step="any"
@@ -112,13 +129,11 @@ export function PlayBar({
             onChange={(e) => seek(Number(e.target.value))}
             className="h-11 min-w-0 flex-1 cursor-pointer accent-[var(--foreground)]"
           />
-          <span className="w-[5.5rem] shrink-0 text-right tabular-nums">
-            <i className="font-[KaTeX_Math]">t</i> = {formatNumber(time, 2)} s
-          </span>
-          <span className="w-24 shrink-0 text-xs text-muted-foreground max-sm:hidden">{rateLabel(rate)}</span>
+          <span className="w-[5.5rem] shrink-0 text-right tabular-nums">{readout(time)}</span>
+          {showRate && <span className="w-24 shrink-0 text-xs text-muted-foreground max-sm:hidden">{rateLabel(rate)}</span>}
         </>
       ) : (
-        <span className="text-muted-foreground">Press Compute to run the motion.</span>
+        <span className="text-muted-foreground">{idle}</span>
       )}
     </div>
   );

@@ -54,8 +54,8 @@ export function formatInput(value: number, decimals?: number): string {
 }
 
 /** LaTeX for a number. */
-export function texNumber(value: number): string {
-  const { mantissa, exponent } = round(value);
+export function texNumber(value: number, decimals = DECIMALS): string {
+  const { mantissa, exponent } = round(value, decimals);
   return exponent === null ? mantissa : `${mantissa} \\times 10^{${exponent}}`;
 }
 
@@ -66,8 +66,8 @@ export function texFactor(value: number): string {
 }
 
 /** "= 5" when the shown digits are the whole story, "≈ 5.385" when rounded. */
-export function texEquals(value: number): string {
-  return `${round(value).exact ? "=" : "\\approx"} ${texNumber(value)}`;
+export function texEquals(value: number, decimals = DECIMALS): string {
+  return `${round(value, decimals).exact ? "=" : "\\approx"} ${texNumber(value, decimals)}`;
 }
 
 export function formatAngle(rad: number, unit: AngleUnit): string {

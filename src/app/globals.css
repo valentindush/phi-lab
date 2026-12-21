@@ -178,3 +178,32 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Chemistry: the composition bar wipes in, and molecules pop into place on Compute. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@layer components {
+  .composition-wipe {
+    animation: wipe-in 0.9s cubic-bezier(0.25, 1, 0.5, 1) both;
+  }
+
+  .atom-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop-in 0.45s cubic-bezier(0.25, 1, 0.5, 1) both;
+  }
+}

@@ -14,7 +14,7 @@ const atkinson = Atkinson_Hyperlegible_Next({
 export const metadata: Metadata = {
   title: { default: "phi-lab", template: "%s | phi-lab" },
   description:
-    "A virtual physics lab. Set up an experiment, change the numbers, and see the maths behind what happens.",
+    "A virtual science lab for physics and chemistry. Set up an experiment, change the numbers, and see the working behind what happens.",
 };
 
 export const viewport: Viewport = {

@@ -19,6 +19,7 @@ export function NumberField({
   onFocus,
   min = -LIMIT,
   minMessage,
+  max = LIMIT,
   suffix,
   step = 1,
   decimals = 3,
@@ -32,6 +33,8 @@ export function NumberField({
   onFocus?: () => void;
   min?: number;
   minMessage?: string;
+  /** Largest size accepted. Plots need a limit; counts of particles go far beyond it. */
+  max?: number;
   suffix?: string;
   step?: number;
   /** Places to show at rest. Focusing the field shows more. */
@@ -49,14 +52,16 @@ export function NumberField({
         ? "Numbers only"
         : parsed < min
           ? (minMessage ?? `At least ${min}`)
-          : Math.abs(parsed) > LIMIT
-            ? "Too large to plot"
+          : Math.abs(parsed) > max
+            ? max === LIMIT
+              ? "Too large to plot"
+              : "Too large"
             : null;
 
   function change(text: string) {
     setDraft(text);
     const next = parseNumber(text);
-    if (next !== null && next >= min && Math.abs(next) <= LIMIT) onChange(next);
+    if (next !== null && next >= min && Math.abs(next) <= max) onChange(next);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -64,7 +69,7 @@ export function NumberField({
     e.preventDefault();
     const size = step * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1);
     const next = value + (e.key === "ArrowUp" ? size : -size);
-    const rounded = Number(Math.min(LIMIT, Math.max(min, next)).toPrecision(12));
+    const rounded = Number(Math.min(max, Math.max(min, next)).toPrecision(12));
     setDraft(formatInput(rounded));
     onChange(rounded);
   }
